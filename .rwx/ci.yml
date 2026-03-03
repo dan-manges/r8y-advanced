@@ -1,0 +1,45 @@
+on:
+  github:
+    pull_request:
+      init:
+        commit-sha: ${{ event.git.sha }}
+  cli:
+    init:
+      commit-sha: ${{ event.git.sha }}
+
+base:
+  image: ubuntu:24.04
+  config: rwx/base 1.0.0
+
+tasks:
+  - key: code
+    call: git/clone 2.0.4
+    with:
+      repository: https://github.com/dan-manges/r8y-advanced.git
+      ref: ${{ init.commit-sha }}
+      github-token: ${{ github.token }}
+
+  - key: bun
+    run: |
+      curl -fsSL https://bun.sh/install | bash -s "bun-v1.3.9"
+      echo "$HOME/.bun/bin" >> $RWX_ENV/PATH
+
+  - key: bun-install
+    use: [code, bun]
+    run: bun install
+    filter:
+      - package.json
+      - "**/package.json"
+      - bun.lock
+
+  - key: check
+    use: bun-install
+    run: bun run check
+
+  - key: test
+    use: bun-install
+    run: bun run test
+
+  - key: format
+    use: bun-install
+    run: bun run format
