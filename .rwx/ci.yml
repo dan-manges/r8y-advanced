@@ -32,12 +32,31 @@ tasks:
       - "**/package.json"
       - bun.lock
 
+  - key: postgres-image
+    docker: preserve-data
+    run: docker pull postgres:17
+
   - key: check
     use: bun-install
     run: bun run check
 
   - key: test
-    use: bun-install
+    use: [bun-install, postgres-image]
+    docker: true
+    background-processes:
+      - key: postgres
+        run: |
+          docker run -p 5432:5432 \
+            --name postgres \
+            -e POSTGRES_USER=postgres \
+            -e POSTGRES_PASSWORD=postgres \
+            -e POSTGRES_DB=r8y \
+            --health-cmd 'pg_isready -U postgres' \
+            --health-interval 3s \
+            postgres:17
+        ready-check: rwx-docker-ready-check
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/r8y
     run: bun run test
 
   - key: format

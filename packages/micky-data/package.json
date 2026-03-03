@@ -30,7 +30,8 @@
     "@types/bun": "latest",
     "drizzle-kit": "^0.31.9",
     "drizzle-orm": "^0.45.1",
-    "pg": "^8.18.0"
+    "pg": "^8.18.0",
+    "prettier": "^3.8.1"
   },
   "peerDependencies": {
     "typescript": "^5"
